@@ -4,6 +4,7 @@
   become: true
   gather_facts: true
   serial: 1
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml
@@ -21,6 +22,7 @@
   hosts: workers
   become: true
   gather_facts: true
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml

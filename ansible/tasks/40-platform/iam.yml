@@ -1,0 +1,10 @@
+---
+- name: Reconcile IAM Helmfile releases
+  ansible.builtin.command:
+    argv:
+      - helmfile
+      - -f
+      - "{{ config_dir.helm }}/releases/31-iam.yml"
+      - sync
+  register: helmfile_iam_result
+  changed_when: helmfile_iam_result.rc == 0

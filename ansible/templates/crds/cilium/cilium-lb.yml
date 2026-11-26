@@ -1,0 +1,28 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: {{ crds.cilium.load_balancer.name | quote }}
+spec:
+  blocks:
+    - start: {{ crds.cilium.load_balancer.pool.start | quote }}
+      stop: {{ crds.cilium.load_balancer.pool.stop | quote }}
+
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: {{ crds.cilium.l2.policy_name | quote }}
+spec:
+  serviceSelector: {}
+
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist
+
+  interfaces:
+    - {{ crds.cilium.interface | quote }}
+
+  loadBalancerIPs: {{ crds.cilium.l2.loadbalancer_ips | lower }}
+  externalIPs: {{ crds.cilium.l2.external_ips | lower }}

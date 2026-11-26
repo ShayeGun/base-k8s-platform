@@ -1,5 +1,18 @@
 # Ansible Operational Notes
 
+## Deployment Profiles (Tags)
+
+Core platform releases are tagged `always` and are reconciled on every run.
+Optional application-infrastructure profiles are tagged `never` plus their
+profile name, so they are only reconciled when explicitly requested:
+
+```bash
+ansible-playbook -i inventory.yml cluster.yml --tags init
+ansible-playbook -i inventory.yml cluster.yml --tags init,observability
+ansible-playbook -i inventory.yml cluster.yml --tags init,iam
+ansible-playbook -i inventory.yml cluster.yml --tags init,observability,iam
+```
+
 ## Execution Host Dependencies
 
 - `ansible` / `ansible-core`
@@ -18,6 +31,13 @@ kubectl -n apisix-etcd create job \
   etcd-snapshot-test
 ```
 
+---
+
+## READ
+
+### Opentofu
+- https://developer.hashicorp.com/terraform/tutorials
+- https://opentofu.org/docs/
 ---
 
 ## Troubleshooting Notes

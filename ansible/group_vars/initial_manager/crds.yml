@@ -1,0 +1,47 @@
+---
+# ---------------------------------------------------------------------------
+# CRD / Kustomize template configuration
+# ---------------------------------------------------------------------------
+# Values consumed by ansible/templates/crds/*.j2. Keeping them in a dedicated
+# file separates Kustomize/CRD rendering inputs from the core cluster config.
+
+crds:
+  cilium:
+    load_balancer:
+      name: "{{ cilium.load_balancer.name }}"
+      pool:
+        start: "{{ cilium.load_balancer.pool.start }}"
+        stop: "{{ cilium.load_balancer.pool.stop }}"
+    interface: "{{ cilium.interface.external }}"
+    l2:
+      policy_name: "l2-policy"
+      loadbalancer_ips: true
+      external_ips: true
+
+  apisix:
+    namespaces:
+      apisix: "apisix-ingress"
+      etcd: "apisix-etcd"
+      ambient: true
+
+    gateway:
+      class_name: "apisix"
+      controller_name: "apisix.apache.org/apisix-ingress-controller"
+      namespace: "apisix-ingress"
+      name: "apisix"
+      listener:
+        name: "http"
+        protocol: "HTTP"
+        port: 9080
+      proxy:
+        group: "apisix.apache.org"
+        kind: "GatewayProxy"
+        name: "apisix-ingress-controller-config"
+
+    route:
+      namespace: "apisix-ingress"
+      name: "apisix-dashboard"
+      hostname: "apisix.{{ gateway.domain }}"
+      backend:
+        name: "apisix-admin"
+        port: 9180

@@ -27,6 +27,7 @@ download_dir:
 config_dir:
   common: "/opt"
   helm: "{{ config_dir.common }}/helm"
+  kustomize: "{{ config_dir.common }}/kustomize"
   manifests: "/etc/kubernetes/manifests"
 
 export_dir: "/tmp/export_{{ ansible_facts['date_time']['iso8601_basic_short'] }}"
@@ -157,6 +158,13 @@ volume_provisioner:
     value: "storage"
 
 # ---------------------------------------------------------------------------
+# Service mesh configuration
+# ---------------------------------------------------------------------------
+
+mesh:
+  enabled: false
+
+# ---------------------------------------------------------------------------
 # APISIX gateway configuration
 # ---------------------------------------------------------------------------
 
@@ -174,3 +182,11 @@ gateway:
 syslog:
   namespace: axosyslog
   service: axosyslog-aggregator
+
+
+# ---------------------------------------------------------------------------
+# Identity Access Management configuration
+# ---------------------------------------------------------------------------
+
+iam:
+  namespace: iam

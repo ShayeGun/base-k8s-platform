@@ -1,0 +1,38 @@
+---
+- name: Reconcile networking Helmfile releases
+  ansible.builtin.command:
+    argv:
+      - helmfile
+      - -f
+      - "{{ config_dir.helm }}/helmfile.yml"
+      - sync
+  register: helmfile_networking_result
+  changed_when: helmfile_networking_result.rc == 0
+
+- name: Create Cilium Kustomize staging directory
+  ansible.builtin.file:
+    path: "{{ config_dir.kustomize }}/cilium"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stage Cilium Kustomize manifest
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/crds/cilium/cilium-lb.yml"
+    dest: "{{ config_dir.kustomize }}/cilium/cilium-lb.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Apply Cilium load balancer Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/cilium"
+  register: cilium_lb_kustomize_result
+  changed_when: >
+    ('created' in cilium_lb_kustomize_result.stdout) or
+    ('configured' in cilium_lb_kustomize_result.stdout)

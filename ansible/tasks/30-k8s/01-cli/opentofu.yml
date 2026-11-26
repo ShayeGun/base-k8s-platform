@@ -1,0 +1,11 @@
+---
+- name: Install Opentofu package
+  ansible.builtin.apt:
+    deb: "{{ download_dir.binaries }}/{{ packages.opentofu.artifact }}"
+    state: present
+
+- name: Add Opentofu bash completion
+  ansible.builtin.shell:
+    cmd: tofu completion bash > /etc/bash_completion.d/tofu
+  args:
+    creates: /etc/bash_completion.d/tofu

@@ -38,3 +38,12 @@
     owner: "{{ non_root.user }}"
     group: "{{ non_root.group }}"
     mode: "0644"
+
+- name: Archive project Kustomize directory
+  ansible.builtin.archive:
+    path: "{{ playbook_dir | dirname | dirname }}/kustomize"
+    dest: "{{ export_dir }}/kustomize.tgz"
+    format: gz
+    owner: "{{ non_root.user }}"
+    group: "{{ non_root.group }}"
+    mode: "0644"

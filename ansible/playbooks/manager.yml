@@ -3,6 +3,7 @@
   hosts: managers
   become: true
   gather_facts: true
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml
@@ -28,6 +29,7 @@
   hosts: initial_manager
   become: true
   gather_facts: true
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml
@@ -50,6 +52,7 @@
   become: true
   gather_facts: true
   serial: 1 # Sequential join required for stacked etcd membership
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml

@@ -3,6 +3,7 @@
   hosts: online
   become: true
   gather_facts: true
+  tags: [always]
 
   vars_files:
     - ../vars/artifacts.yml

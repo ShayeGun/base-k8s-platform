@@ -8,6 +8,42 @@
     - ../vars/artifacts.yml
 
   tasks:
-    - name: Reconcile platform Helmfile releases
+    - name: Deploy networking platform resources
       ansible.builtin.include_tasks:
-        file: ../tasks/40-platform/helmfile.yml
+        file: ../tasks/40-platform/networking.yml
+        apply:
+          tags:
+            - init
+      tags:
+        - never
+        - init
+
+    - name: Deploy gateway platform resources
+      ansible.builtin.include_tasks:
+        file: ../tasks/40-platform/gateway.yml
+        apply:
+          tags:
+            - init
+      tags:
+        - never
+        - init
+
+    - name: Deploy observability helmfile release
+      ansible.builtin.include_tasks:
+        file: ../tasks/40-platform/observability.yml
+        apply:
+          tags:
+            - observability
+      tags:
+        - never
+        - observability
+
+    # - name: Deploy identity access management helmfile release
+    #   ansible.builtin.include_tasks:
+    #     file: ../tasks/40-platform/iam.yml
+    # apply:
+    #     tags:
+    #       - iam
+    #   tags:
+    #     - never
+    #     - iam

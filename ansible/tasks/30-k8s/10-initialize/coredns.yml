@@ -1,5 +1,5 @@
 ---
-- name: Get CoreDNS config
+- name: Export live CoreDNS ConfigMap
   ansible.builtin.command:
     argv:
       - kubectl
@@ -9,53 +9,53 @@
       - -n
       - kube-system
       - -o
-      - jsonpath={.data.Corefile}
-  register: coredns_config
+      - yaml
+  register: coredns_configmap_export
   changed_when: false
 
-- name: Register CoreDNS forward check
-  ansible.builtin.set_fact:
-    coredns_has_no_forward: "{{ 'forward' not in coredns_config.stdout }}"
+- name: Save CoreDNS ConfigMap manifest
+  ansible.builtin.copy:
+    content: "{{ coredns_configmap_export.stdout }}"
+    dest: "{{ config_dir.kustomize }}/coredns/coredns-configmap.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+  changed_when: false
 
-- name: Remove DNS forward in CoreDNS config
-  when: not (coredns_has_no_forward | bool)
-  block:
-    - name: Remove DNS forwarding from CoreDNS
-      ansible.builtin.command:
-        argv:
-          - kubectl
-          - patch
-          - configmap
-          - coredns
-          - -n
-          - kube-system
-          - --type=merge
-          - -p
-          - "{{ {'data': {'Corefile': coredns_corefile} } | to_json }}"
-      vars:
-        coredns_corefile: |
-          .:53 {
-              errors
-              health {
-                  lameduck 5s
-              }
-              ready
-              kubernetes cluster.local in-addr.arpa ip6.arpa {
-                  pods insecure
-                  fallthrough in-addr.arpa ip6.arpa
-                  ttl 30
-              }
-              prometheus :9153
-              cache 30 {
-                  disable success cluster.local
-                  disable denial cluster.local
-              }
-              loop
-              reload
-              loadbalance
-          }
-      register: coredns_patch
-      changed_when: coredns_patch.rc == 0
+- name: Export live CoreDNS Deployment
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - get
+      - deployment
+      - coredns
+      - -n
+      - kube-system
+      - -o
+      - yaml
+  register: coredns_deployment_export
+  changed_when: false
+
+- name: Save CoreDNS Deployment manifest
+  ansible.builtin.copy:
+    content: "{{ coredns_deployment_export.stdout }}"
+    dest: "{{ config_dir.kustomize }}/coredns/coredns-deployment.yaml"
+    owner: root
+    group: root
+    mode: "0644"
+  changed_when: false
+
+- name: Apply CoreDNS Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/coredns"
+  register: coredns_kustomize_result
+  changed_when: >
+    ('created' in coredns_kustomize_result.stdout) or
+    ('configured' in coredns_kustomize_result.stdout)
 
 - name: Display kube-dns Service
   ansible.builtin.command:

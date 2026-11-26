@@ -14,12 +14,14 @@ releases:
   - name: istio-base
     namespace: istio-system
     chart: ../charts/istio-base-1.31.3.tgz
+    installed: {{ .Values.mesh.enabled | default false }}
     needs:
       - kube-system/cilium
 
   - name: istiod
     namespace: istio-system
     chart: ../charts/istiod-1.31.3.tgz
+    installed: {{ .Values.mesh.enabled | default false }}
     values:
       - ../values/networking/istiod.yaml
       - profile: ambient
@@ -29,6 +31,7 @@ releases:
   - name: istio-cni
     namespace: istio-system
     chart: ../charts/istio-cni-1.31.3.tgz
+    installed: {{ .Values.mesh.enabled | default false }}
     values:
       - profile: ambient
     needs:
@@ -37,6 +40,7 @@ releases:
   - name: ztunnel
     namespace: istio-system
     chart: ../charts/ztunnel-1.31.3.tgz
+    installed: {{ .Values.mesh.enabled | default false }}
     values:
       - _internal_defaults_do_not_set:
           variant: distroless

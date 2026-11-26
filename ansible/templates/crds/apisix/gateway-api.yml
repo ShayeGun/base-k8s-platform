@@ -1,0 +1,58 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: {{ crds.apisix.gateway.class_name | quote }}
+spec:
+  controllerName: {{ crds.apisix.gateway.controller_name | quote }}
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  namespace: {{ crds.apisix.gateway.namespace | quote }}
+  name: {{ crds.apisix.gateway.name | quote }}
+spec:
+  gatewayClassName: {{ crds.apisix.gateway.class_name | quote }}
+  listeners:
+    - name: {{ crds.apisix.gateway.listener.name | quote }}
+      protocol: {{ crds.apisix.gateway.listener.protocol | quote }}
+      port: {{ crds.apisix.gateway.listener.port }}
+      allowedRoutes:
+        namespaces:
+          from: All
+  infrastructure:
+    parametersRef:
+      group: {{ crds.apisix.gateway.proxy.group | quote }}
+      kind: {{ crds.apisix.gateway.proxy.kind | quote }}
+      name: {{ crds.apisix.gateway.proxy.name | quote }}
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  namespace: {{ crds.apisix.route.namespace | quote }}
+  name: {{ crds.apisix.route.name | quote }}
+spec:
+  parentRefs:
+    - name: {{ crds.apisix.gateway.name | quote }}
+      namespace: {{ crds.apisix.gateway.namespace | quote }}
+      sectionName: {{ crds.apisix.gateway.listener.name | quote }}
+
+  hostnames:
+    - {{ crds.apisix.route.hostname | quote }}
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /ui
+      backendRefs:
+        - name: {{ crds.apisix.route.backend.name | quote }}
+          port: {{ crds.apisix.route.backend.port }}

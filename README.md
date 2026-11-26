@@ -264,6 +264,29 @@ ansible-playbook -i inventory.yml cluster.yml
 
 The playbook configures common node foundations, installs container runtime and Kubernetes components, initializes or joins the control plane and workers, applies the cluster security configuration, and invokes Helmfile for platform release deployment.
 
+### Optional application-infrastructure profiles
+
+The default deployment installs the core platform releases (networking, storage and gateway). Additional application-infrastructure profiles are opt-in and are controlled with Ansible tags. Core tasks are tagged `always`, so the core releases are reconciled even when profile tags are provided:
+
+```bash
+cd ansible
+# Core platform only (default)
+ansible-playbook -i inventory.yml cluster.yml
+
+# Add observability (Fluent Bit, Falco, Falco Sidekick, AxoSyslog)
+ansible-playbook -i inventory.yml cluster.yml --tags observability
+
+# Add IAM (PostgreSQL, Keycloak)
+ansible-playbook -i inventory.yml cluster.yml --tags iam
+
+# Add several profiles at once
+ansible-playbook -i inventory.yml cluster.yml --tags observability,iam
+```
+
+Profile tasks are tagged `never`, so they are skipped unless their tag is explicitly requested. Each profile is reconciled through its own Helmfile (`helm/releases/30-observability.yml`, `helm/releases/31-iam.yml`), while the core releases are reconciled through `helm/helmfile.yml`.
+
+OpenTofu-based configuration for these profiles is intentionally not implemented yet; the profile hooks above are the intended integration point for it.
+
 ### Deployment workflow
 
 ```mermaid
@@ -602,7 +625,7 @@ Contains the online artifact-preparation workflow and offline host/Kubernetes de
 Contains Helmfile release definitions, custom charts, and component values.
 
 - `helmfile.yml` is the release orchestration entry point.
-- `releases/` defines the platform release groups and their dependencies (`00-networking.yml`, `01-networking-config.yml`, `10-storage.yml`, `20-gateway.yml`, and `30-observability.yml`).
+- `releases/` defines the platform release groups and their dependencies (`00-networking.yml`, `10-storage.yml`, `20-gateway.yml`, and `30-observability.yml`).
 - `charts/` contains project-specific charts, including Cilium LoadBalancer configuration, APISIX Gateway API resources, the APISIX etcd cluster, and Local Path Provisioner resources.
 - `values/` contains component configuration and environment-specific templates organized by stage (`networking/`, `storage/`, `gateway/`, and `observability/`).
 

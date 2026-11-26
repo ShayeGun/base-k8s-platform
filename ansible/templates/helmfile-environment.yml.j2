@@ -10,14 +10,10 @@ cluster:
       - "{{ cilium.interface.internal }}"
       - "{{ cilium.interface.external }}"
     internal_interface: "{{ cilium.interface.internal }}"
-    external_interface: "{{ cilium.interface.external }}"
     port: "{{ cilium.tunnel_port | int }}"
 
-  load_balancer:
-    name: "{{ cilium.load_balancer.name }}"
-    pool:
-      start: "{{ cilium.load_balancer.pool.start }}"
-      stop: "{{ cilium.load_balancer.pool.stop }}"
+mesh:
+  enabled: {{ mesh.enabled | default(false, true) | lower }}
 
 storage:
   local_path_provisioner:
@@ -31,7 +27,6 @@ gateway:
     apikey: "{{ apisix_admin_secret }}"
     service_ip: "{{ gateway.admin.direct_ip_access | default('', true) }}"
   service_ip: "{{ gateway.service.ip }}"
-  domain: "{{ gateway.domain }}"
 
 observability:
   syslog:

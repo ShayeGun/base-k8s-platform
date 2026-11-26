@@ -1,0 +1,58 @@
+---
+- name: Stage apisix namespace Kustomize manifest
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/crds/apisix/namespace.yml"
+    dest: "{{ config_dir.kustomize }}/apisix/namespace/namespace.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Apply apisix namespace Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/apisix/namespace"
+  register: apisix_namespace_kustomize_result
+  changed_when: >
+    ('created' in apisix_namespace_kustomize_result.stdout) or
+    ('configured' in apisix_namespace_kustomize_result.stdout)
+
+- name: Reconcile gateway Helmfile releases
+  ansible.builtin.command:
+    argv:
+      - helmfile
+      - -f
+      - "{{ config_dir.helm }}/releases/20-gateway.yml"
+      - sync
+  register: helmfile_gateway_result
+  changed_when: helmfile_gateway_result.rc == 0
+
+- name: Create apisix gateway-api Kustomize staging directory
+  ansible.builtin.file:
+    path: "{{ config_dir.kustomize }}/apisix/gateway-api"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stage apisix gateway-api Kustomize manifest
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/crds/apisix/gateway-api.yml"
+    dest: "{{ config_dir.kustomize }}/apisix/gateway-api/gateway-api.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Apply apisix gateway-api Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/apisix/gateway-api"
+  register: apisix_gateway_api_kustomize_result
+  changed_when: >
+    ('created' in apisix_gateway_api_kustomize_result.stdout) or
+    ('configured' in apisix_gateway_api_kustomize_result.stdout)

@@ -5,18 +5,9 @@ environments:
       - environments/main.yml
 
 helmfiles:
-  - path: releases/00-networking.yml
-    inherits:
-      - environments
-  - path: releases/01-networking-config.yml
+  - path: releases/00-networking.yml.gotmpl
     inherits:
       - environments
   - path: releases/10-storage.yml
-    inherits:
-      - environments
-  - path: releases/20-gateway.yml
-    inherits:
-      - environments
-  - path: releases/30-observability.yml
     inherits:
       - environments

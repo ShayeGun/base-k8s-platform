@@ -1,0 +1,10 @@
+---
+- name: Reconcile observability Helmfile releases
+  ansible.builtin.command:
+    argv:
+      - helmfile
+      - -f
+      - "{{ config_dir.helm }}/releases/30-observability.yml"
+      - sync
+  register: helmfile_observability_result
+  changed_when: helmfile_observability_result.rc == 0

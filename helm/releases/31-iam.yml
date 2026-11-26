@@ -1,0 +1,26 @@
+---
+environments:
+  default:
+    values:
+      - ../environments/main.yml
+
+---
+helmDefaults:
+  wait: true
+  waitForJobs: true
+  timeout: 180
+
+releases:
+  - name: postgres
+    namespace: iam
+    chart: ../charts/postgres-17.1.2.tgz
+    values:
+      - ../values/iam/postgres.gotmpl
+
+  - name: keycloak
+    namespace: iam
+    chart: ../charts/keycloak-7.4.0.tgz
+    values:
+      - ../values/iam/keycloak.yaml
+    needs:
+      - iam/postgres

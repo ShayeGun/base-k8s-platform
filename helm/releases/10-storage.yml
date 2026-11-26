@@ -1,4 +1,9 @@
 ---
+helmDefaults:
+  wait: true
+  waitForJobs: true
+  timeout: 180
+
 releases:
   - name: local-path-provisioner
     namespace: local-path-storage

@@ -1,9 +1,0 @@
----
-releases:
-  - name: cilium-config
-    namespace: kube-system
-    chart: ../charts/cilium-lb
-    values:
-      - ../values/networking/cilium-lb.gotmpl
-    wait: true
-    timeout: 120
