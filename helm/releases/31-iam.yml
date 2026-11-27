@@ -1,26 +1,28 @@
 ---
-environments:
-  default:
-    values:
-      - ../environments/main.yml
-
----
 helmDefaults:
   wait: true
   waitForJobs: true
   timeout: 180
 
 releases:
-  - name: postgres
+  - name: postgres-operator
     namespace: iam
-    chart: ../charts/postgres-17.1.2.tgz
+    chart: ../charts/postgres-operator-0.29.2.tgz
     values:
-      - ../values/iam/postgres.gotmpl
+      - ../values/iam/pg-operator.yml
 
-  - name: keycloak
+  - name: postgres-cluster
     namespace: iam
-    chart: ../charts/keycloak-7.4.0.tgz
+    chart: ../charts/postgres-cluster-0.9.0.tgz
     values:
-      - ../values/iam/keycloak.yaml
+      - ../values/iam/pg-cluster.yml
     needs:
-      - iam/postgres
+      - iam/postgres-operator
+
+  # - name: keycloak
+  #   namespace: iam
+  #   chart: ../charts/keycloak-7.4.0.tgz
+  #   values:
+  #     - ../values/iam/keycloak.yaml
+  #   needs:
+  #     - iam/postgres

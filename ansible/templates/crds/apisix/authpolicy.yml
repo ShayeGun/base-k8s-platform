@@ -3,7 +3,7 @@ apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: etcd-cluster-deny-all
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ crds.apisix.namespaces.etcd | quote }}
 spec: {}
 
 ---
@@ -11,17 +11,17 @@ apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: allow-etcd-operator-communication
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ crds.apisix.namespaces.etcd | quote }}
 spec:
   selector:
     matchLabels:
-      etcd-operator.cozystack.io/cluster: {{ .Release.Name }}
+      etcd-operator.cozystack.io/cluster: etcd-cluster
   action: ALLOW
   rules:
   - from:
     - source:
         principals:
-        - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.operator }}
+        - "cluster.local/ns/{{ crds.apisix.namespaces.etcd }}/sa/etcd-operator"
     to:
     - operation:
         ports:
@@ -33,37 +33,38 @@ apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: allow-etcd-peer-communication
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ crds.apisix.namespaces.etcd | quote }}
 spec:
   selector:
     matchLabels:
-      etcd-operator.cozystack.io/cluster: {{ .Release.Name }}
+      etcd-operator.cozystack.io/cluster: etcd-cluster
   action: ALLOW
   rules:
   - from:
     - source:
         principals:
-        - cluster.local/ns/{{ .Release.Namespace }}/sa/default # currently cant change serviceaccount using etcd-operator
+        - "cluster.local/ns/{{ crds.apisix.namespaces.etcd }}/sa/default" # currently cant change serviceaccount using etcd-operator
     to:
     - operation:
         ports:
           - "2380"
+
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: allow-apisix-etcd
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ crds.apisix.namespaces.etcd | quote }}
 spec:
   selector:
     matchLabels:
-      etcd-operator.cozystack.io/cluster: {{ .Release.Name }}
+      etcd-operator.cozystack.io/cluster: etcd-cluster
   action: ALLOW
   rules:
     - from:
         - source:
             principals:
-              - cluster.local/ns/{{ .Values.apisix.namespace }}/sa/{{ .Values.apisix.serviceaccount }}
+              - "cluster.local/ns/{{ crds.apisix.namespaces.apisix }}/sa/apisix"
       to:
         - operation:
             ports:

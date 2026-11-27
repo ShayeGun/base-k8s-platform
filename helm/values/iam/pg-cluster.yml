@@ -1,0 +1,52 @@
+# Standard PostgreSQL
+type: postgresql
+
+version:
+  postgresql: "18"
+
+cluster:
+  # PostgreSQL image
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  imagePullPolicy: IfNotPresent
+
+  # One PostgreSQL instance
+  instances: 1
+
+  # Data volume
+  storage:
+    storageClass: local-path
+    size: 1Gi
+    resizeInUseVolumes: true
+
+  walStorage:
+    enabled: true
+    storageClass: local-path
+    size: 1Gi
+    resizeInUseVolumes: true
+
+  # Use your own Kubernetes Secret
+  enableSuperuserAccess: true
+  superuserSecret: postgres-superuser
+
+  # Single-instance cluster: don't block voluntary disruptions
+  enablePDB: false
+
+# PgBouncer
+poolers:
+  - name: pooler-rw
+    type: rw
+    instances: 1
+
+    poolMode: session
+
+    parameters:
+      max_client_conn: "10"
+      default_pool_size: "3"
+
+    # Custom PgBouncer image
+    template:
+      spec:
+        containers:
+          - name: pgbouncer
+            image: ghcr.io/cloudnative-pg/pgbouncer:1.26.1-trixie
+            imagePullPolicy: IfNotPresent

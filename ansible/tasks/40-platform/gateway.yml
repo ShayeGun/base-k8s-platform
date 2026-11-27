@@ -29,13 +29,27 @@
   register: helmfile_gateway_result
   changed_when: helmfile_gateway_result.rc == 0
 
-- name: Create apisix gateway-api Kustomize staging directory
-  ansible.builtin.file:
-    path: "{{ config_dir.kustomize }}/apisix/gateway-api"
-    state: directory
+- name: Stage apisix authpolicy Kustomize manifest
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/crds/apisix/authpolicy.yml"
+    dest: "{{ config_dir.kustomize }}/apisix/authpolicy/authpolicy.yml"
     owner: root
     group: root
-    mode: "0755"
+    mode: "0644"
+  when: crds.apisix.namespaces.ambient and mesh.enabled
+
+- name: Apply apisix authpolicy Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/apisix/authpolicy"
+  register: apisix_authpolicy_kustomize_result
+  changed_when: >
+    ('created' in (apisix_authpolicy_kustomize_result.stdout | default(''))) or
+    ('configured' in (apisix_authpolicy_kustomize_result.stdout | default('')))
+  when: crds.apisix.namespaces.ambient and mesh.enabled
 
 - name: Stage apisix gateway-api Kustomize manifest
   ansible.builtin.template:

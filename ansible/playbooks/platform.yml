@@ -38,12 +38,12 @@
         - never
         - observability
 
-    # - name: Deploy identity access management helmfile release
-    #   ansible.builtin.include_tasks:
-    #     file: ../tasks/40-platform/iam.yml
-    # apply:
-    #     tags:
-    #       - iam
-    #   tags:
-    #     - never
-    #     - iam
+    - name: Deploy identity access management helmfile release
+      ansible.builtin.include_tasks:
+        file: ../tasks/40-platform/iam.yml
+        apply:
+          tags:
+            - iam
+      tags:
+        - never
+        - iam

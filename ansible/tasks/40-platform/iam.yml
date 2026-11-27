@@ -1,4 +1,26 @@
 ---
+- name: Stage postgres superuser secret Kustomize manifest
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/crds/iam/postgres-superuser-secret.yml"
+    dest: "{{ config_dir.kustomize }}/iam/postgres-superuser-secret.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  no_log: true
+
+- name: Apply IAM Kustomize resources
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - apply
+      - -k
+      - "{{ config_dir.kustomize }}/iam"
+  register: iam_kustomize_result
+  changed_when: >
+    ('created' in (iam_kustomize_result.stdout | default(''))) or
+    ('configured' in (iam_kustomize_result.stdout | default('')))
+  no_log: true
+
 - name: Reconcile IAM Helmfile releases
   ansible.builtin.command:
     argv:

@@ -182,11 +182,3 @@ gateway:
 syslog:
   namespace: axosyslog
   service: axosyslog-aggregator
-
-
-# ---------------------------------------------------------------------------
-# Identity Access Management configuration
-# ---------------------------------------------------------------------------
-
-iam:
-  namespace: iam

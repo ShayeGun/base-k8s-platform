@@ -37,6 +37,17 @@
       changed_when: true
       no_log: true
 
+    - name: Generate postgres superuser password
+      ansible.builtin.command:
+        argv:
+          - openssl
+          - rand
+          - -hex
+          - "32"
+      register: pg_super_pass
+      changed_when: true
+      no_log: true
+
     - name: Read age public recipient
       ansible.builtin.slurp:
         src: "{{ security.age.pub_key }}"
@@ -57,8 +68,6 @@
           - --encrypt
           - --age
           - "{{ age_recipient }}"
-          - --encrypted-regex
-          - '^(api_server|apisix)$'
           - --input-type
           - yaml
           - --output-type
@@ -68,7 +77,8 @@
           {{
             {
               'api_server': api_server_secret.stdout | trim,
-              'apisix': apisix_secret.stdout | trim
+              'apisix': apisix_secret.stdout | trim,
+              'postgres': pg_super_pass.stdout | trim
             } | to_nice_yaml
           }}
         stdin_add_newline: true
@@ -93,6 +103,7 @@
       ansible.builtin.set_fact:
         api_server_secret: null
         apisix_secret: null
+        pg_super_pass: null
         age_recipient: null
         encrypted_secrets: null
       no_log: true
