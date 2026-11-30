@@ -26,6 +26,8 @@
       ansible.builtin.file:
         path: "{{ download_dir.apt }}"
         state: directory
+        owner: root
+        group: root
         mode: "0755"
 
     - name: Create local APT repository directories

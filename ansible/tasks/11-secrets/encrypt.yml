@@ -48,6 +48,17 @@
       changed_when: true
       no_log: true
 
+    - name: Generate postgres keycloak user password
+      ansible.builtin.command:
+        argv:
+          - openssl
+          - rand
+          - -hex
+          - "32"
+      register: pg_keycloak_pass
+      changed_when: true
+      no_log: true
+
     - name: Read age public recipient
       ansible.builtin.slurp:
         src: "{{ security.age.pub_key }}"
@@ -78,7 +89,10 @@
             {
               'api_server': api_server_secret.stdout | trim,
               'apisix': apisix_secret.stdout | trim,
-              'postgres': pg_super_pass.stdout | trim
+              'postgres': {
+                'super': pg_super_pass.stdout | trim,
+                'keycloak': pg_keycloak_pass.stdout | trim
+                }
             } | to_nice_yaml
           }}
         stdin_add_newline: true
@@ -104,6 +118,7 @@
         api_server_secret: null
         apisix_secret: null
         pg_super_pass: null
+        pg_keycloak_pass: null
         age_recipient: null
         encrypted_secrets: null
       no_log: true

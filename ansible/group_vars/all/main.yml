@@ -9,8 +9,6 @@ non_root:
   user: "ubuntu"
   group: "ubuntu"
 
-helm_dir: "/opt/helm"
-
 # ---------------------------------------------------------------------------
 # Download and staging directories
 # ---------------------------------------------------------------------------
@@ -22,12 +20,14 @@ download_dir:
   systemd: "{{ download_dir.common }}/systemd"
   images: "{{ download_dir.common }}/images"
   charts: "{{ download_dir.common }}/charts"
+  providers: "{{ download_dir.common }}/providers"
   gpg: "{{ download_dir.common }}/gpg"
 
 config_dir:
   common: "/opt"
   helm: "{{ config_dir.common }}/helm"
   kustomize: "{{ config_dir.common }}/kustomize"
+  tofu: "{{ config_dir.common }}/tofu"
   manifests: "/etc/kubernetes/manifests"
 
 export_dir: "/tmp/export_{{ ansible_facts['date_time']['iso8601_basic_short'] }}"

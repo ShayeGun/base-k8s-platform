@@ -1,0 +1,21 @@
+---
+- name: Create provider cache directory
+  ansible.builtin.file:
+    path: "{{ download_dir.providers }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Initialize OpenTofu providers
+  ansible.builtin.command:
+    argv:
+      - tofu
+      - init
+      - -input=false
+  args:
+    chdir: "{{ playbook_dir | dirname | dirname }}/tofu"
+  environment:
+    TF_PLUGIN_CACHE_DIR: "{{ download_dir.providers }}"
+  register: tofu_init
+  changed_when: "'Installing' in tofu_init.stdout"

@@ -45,6 +45,14 @@
       ansible.builtin.include_tasks:
         file: ../tasks/00-downloads/charts.yml
 
+    - name: Install Opentofu tooling
+      ansible.builtin.include_tasks:
+        file: ../tasks/30-k8s/01-cli/tofu.yml
+
+    - name: Download required Opentofu providers
+      ansible.builtin.include_tasks:
+        file: ../tasks/00-downloads/providers.yml
+
     - name: Archive prepared resources into export bundle
       ansible.builtin.include_tasks:
         file: ../tasks/00-downloads/archive.yml

@@ -47,3 +47,12 @@
     owner: "{{ non_root.user }}"
     group: "{{ non_root.group }}"
     mode: "0644"
+
+- name: Archive project Opentofu directory
+  ansible.builtin.archive:
+    path: "{{ playbook_dir | dirname | dirname }}/tofu"
+    dest: "{{ export_dir }}/tofu.tgz"
+    format: gz
+    owner: "{{ non_root.user }}"
+    group: "{{ non_root.group }}"
+    mode: "0644"

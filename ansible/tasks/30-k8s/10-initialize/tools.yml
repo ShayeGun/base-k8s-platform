@@ -1,0 +1,75 @@
+- name: Stage project Helm directory
+  ansible.builtin.copy:
+    dest: "{{ config_dir.common }}"
+    src: "{{ download_dir.common }}/helm"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stage downloaded Helm chart archives
+  ansible.builtin.copy:
+    dest: "{{ config_dir.helm }}"
+    src: "{{ download_dir.charts }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create Helmfile environments directory
+  ansible.builtin.file:
+    path: "{{ config_dir.helm }}/environments"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Render Helmfile global environment values
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/../templates/helmfile-environment.yml.j2"
+    dest: "{{ config_dir.helm }}/environments/main.yml"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Stage project Kustomize directory
+  ansible.builtin.copy:
+    dest: "{{ config_dir.common }}"
+    src: "{{ download_dir.common }}/kustomize"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stage project Opentofu directory
+  ansible.builtin.copy:
+    dest: "{{ config_dir.common }}"
+    src: "{{ download_dir.common }}/tofu"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stage downloaded Opentofu providers
+  ansible.builtin.copy:
+    dest: "{{ config_dir.tofu }}"
+    src: "{{ download_dir.providers }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure OpenTofu local provider mirror
+  ansible.builtin.copy:
+    content: |
+      provider_installation {
+        filesystem_mirror {
+          path    = "{{ config_dir.tofu }}/providers"
+          include = ["*/*"]
+        }
+      }
+    dest: "{{ ansible_facts['env']['HOME'] }}/.tofurc"
+    owner: "root"
+    group: "root"
+    mode: '0644'

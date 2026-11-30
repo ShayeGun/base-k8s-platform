@@ -3,6 +3,10 @@
   ansible.builtin.include_tasks:
     file: helm.yml
 
+- name: Install Opentofu
+  ansible.builtin.include_tasks:
+    file: tofu.yml
+
 - name: Install Cilium CLI
   ansible.builtin.include_tasks:
     file: cilium.yml

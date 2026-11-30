@@ -33,7 +33,8 @@
   ansible.builtin.set_fact:
     api_server_secret: "{{ (decrypted_secrets.stdout | from_yaml).api_server }}"
     apisix_admin_secret: "{{ (decrypted_secrets.stdout | from_yaml).apisix }}"
-    postgres_superuser_password: "{{ (decrypted_secrets.stdout | from_yaml).postgres }}"
+    postgres_superuser_password: "{{ (decrypted_secrets.stdout | from_yaml).postgres.super }}"
+    postgres_keycloak_password: "{{ (decrypted_secrets.stdout | from_yaml).postgres.keycloak }}"
     cacheable: false
   no_log: true
 

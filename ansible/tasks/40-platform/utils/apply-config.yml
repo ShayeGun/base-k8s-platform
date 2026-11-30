@@ -1,0 +1,62 @@
+- name: Apply OpenTofu module
+  block:
+
+    - name: Start service port-forward
+      ansible.builtin.shell: |
+        nohup kubectl port-forward \
+          --address={{ fn_host | default('127.0.0.1') }} \
+          -n {{ fn_namespace }} \
+          {{ fn_service }} \
+          {{ fn_port_map }} \
+          >/tmp/kubectl-port-forward-{{ fn_module }}.log 2>&1 \
+          </dev/null &
+        echo $!
+      args:
+        executable: /bin/bash
+      register: config_port_forward
+      changed_when: true
+
+    - name: Wait for service port-forward
+      ansible.builtin.wait_for:
+        host: "{{ fn_host | default('127.0.0.1') }}"
+        port: "{{ fn_port | int }}"
+        timeout: 30
+        delay: 1
+        state: started
+
+    - name: Apply OpenTofu module
+      ansible.builtin.command:
+        argv:
+          - tofu
+          - apply
+          - -target=module.{{ fn_module }}
+          - -auto-approve
+      args:
+        chdir: "{{ config_dir.tofu }}"
+      environment: "{{ fn_env | default({}) }}"
+      no_log: true
+
+  always:
+
+    - name: Stop service port-forward
+      ansible.builtin.command:
+        argv:
+          - kill
+          - -TERM
+          - "{{ config_port_forward.stdout | trim }}"
+      when:
+        - config_port_forward is defined
+        - config_port_forward.stdout is defined
+        - config_port_forward.stdout | trim | length > 0
+      failed_when: false
+      changed_when: true
+
+    - name: Wait for port-forward to stop
+      ansible.builtin.wait_for:
+        host: "{{ fn_host | default('127.0.0.1') }}"
+        port: "{{ fn_port | int }}"
+        state: stopped
+        timeout: 10
+      when:
+        - config_port_forward is defined
+        - config_port_forward.stdout is defined

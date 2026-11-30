@@ -30,3 +30,19 @@
       - sync
   register: helmfile_iam_result
   changed_when: helmfile_iam_result.rc == 0
+
+- name: Provision PostgreSQL and Keycloak
+  ansible.builtin.include_tasks:
+    file: utils/apply-config.yml
+  vars:
+    fn_host: "127.0.0.1"
+    fn_namespace: "iam"
+    fn_service: "svc/postgres-cluster-rw"
+    fn_port_map: "5432:5432"
+    fn_port: 5432
+    fn_module: "keycloak_postgres"
+    fn_env:
+      TF_VAR_postgres_admin_username: "postgres"
+      TF_VAR_postgres_admin_database: "postgres"
+      TF_VAR_postgres_admin_password: "{{ postgres_superuser_password }}"
+      TF_VAR_keycloak_password: "{{ postgres_keycloak_password }}"
