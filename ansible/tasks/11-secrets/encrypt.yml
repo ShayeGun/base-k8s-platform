@@ -15,47 +15,18 @@
 - name: Generate and encrypt secrets
   when: not encrypted_secrets_stat.stat.exists
   block:
-    - name: Generate api server key
-      ansible.builtin.command:
-        argv:
-          - openssl
-          - rand
-          - -base64
-          - "32"
-      register: api_server_secret
-      changed_when: true
-      no_log: true
 
-    - name: Generate apisix admin apikey
+    - name: Generate secrets
       ansible.builtin.command:
         argv:
           - openssl
           - rand
-          - -hex
-          - "32"
-      register: apisix_secret
-      changed_when: true
-      no_log: true
-
-    - name: Generate postgres superuser password
-      ansible.builtin.command:
-        argv:
-          - openssl
-          - rand
-          - -hex
-          - "32"
-      register: pg_super_pass
-      changed_when: true
-      no_log: true
-
-    - name: Generate postgres keycloak user password
-      ansible.builtin.command:
-        argv:
-          - openssl
-          - rand
-          - -hex
-          - "32"
-      register: pg_keycloak_pass
+          - "-{{ item.format }}"
+          - "{{ item.length }}"
+      loop: "{{ security.templates }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: generated_secrets
       changed_when: true
       no_log: true
 
@@ -67,6 +38,21 @@
     - name: Set age public recipient
       ansible.builtin.set_fact:
         age_recipient: "{{ age_pub_file.content | b64decode | trim }}"
+      no_log: true
+
+    - name: Build secrets dictionary
+      ansible.builtin.set_fact:
+        secrets_data: >-
+          {{
+            secrets_data | default({}) |
+            combine(
+              { item.item.name: item.stdout | trim }
+            )
+          }}
+      loop: "{{ generated_secrets.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      no_log: true
 
     - name: Encrypt generated secrets with SOPS
       ansible.builtin.command:
@@ -84,17 +70,7 @@
           - --output-type
           - yaml
           - /dev/stdin
-        stdin: >-
-          {{
-            {
-              'api_server': api_server_secret.stdout | trim,
-              'apisix': apisix_secret.stdout | trim,
-              'postgres': {
-                'super': pg_super_pass.stdout | trim,
-                'keycloak': pg_keycloak_pass.stdout | trim
-                }
-            } | to_nice_yaml
-          }}
+        stdin: "{{ secrets_data | to_nice_yaml }}"
         stdin_add_newline: true
       register: encrypted_secrets
       environment:
@@ -112,13 +88,10 @@
       no_log: true
 
   always:
-
-    - name: Clear temporary registered secret variables
+    - name: Clear temporary secret variables
       ansible.builtin.set_fact:
-        api_server_secret: null
-        apisix_secret: null
-        pg_super_pass: null
-        pg_keycloak_pass: null
+        generated_secrets: null
+        secrets_data: null
         age_recipient: null
         encrypted_secrets: null
       no_log: true

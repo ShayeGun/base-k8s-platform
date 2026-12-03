@@ -1,0 +1,83 @@
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: "26.8.2"
+
+command:
+  - "/opt/keycloak/bin/kc.sh"
+  - "--verbose"
+  - "start"
+  - "--http-port=8080"
+  - "--hostname=http://keycloak.{{ .Values.gateway.domain }}"
+  - "--spi-events-listener-jboss-logging-success-level=info"
+  - "--spi-events-listener-jboss-logging-error-level=warn"
+
+http:
+  relativePath: "/"
+
+httpRoute:
+  # HTTPRoute enabled.
+  enabled: true
+  # Additional HTTPRoute labels
+  labels: {}
+  # HTTPRoute annotations.
+  annotations: {}
+  # The Service port targeted by the HTTPRoute, MUST BE AN NUMBER
+  servicePort: 80
+  # Which Gateways this Route is attached to.
+  parentRefs:
+    - name: {{ .Values.gateway.name | quote }}
+      sectionName: {{ .Values.gateway.protocol | quote }}
+      namespace: {{ .Values.gateway.namespace | quote }}
+  # Hostnames matching HTTP header.
+  hostnames:
+    - "keycloak.{{ .Values.gateway.domain }}"
+  # List of rules and filters applied.
+  rules:
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /
+
+extraEnv: |
+  - name: KC_BOOTSTRAP_ADMIN_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-boot-admin-credentials
+        key: username
+
+  - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-boot-admin-credentials
+        key: password
+
+  - name: JAVA_OPTS_APPEND
+    value: "-XX:MaxRAMPercentage=50.0"
+
+  # Keep the Keycloak JDBC pool within the PgBouncer pool size defined in
+  # pg-cluster.yml. 10 connections is enough for a single small instance;
+  # the Keycloak default of 100 only starves the pooler.
+  - name: KC_DB_POOL_INITIAL_SIZE
+    value: "5"
+
+  - name: KC_DB_POOL_MIN_SIZE
+    value: "5"
+
+  - name: KC_DB_POOL_MAX_SIZE
+    value: "10"
+
+# Used by both dbChecker and Keycloak pods
+database:
+  vendor: postgres
+  hostname: postgres-cluster-pooler-pooler-rw
+  port: 5432
+  database: keycloak
+  username: keycloak
+  existingSecret: keycloak-postgres-credentials
+  existingSecretKey: password
+
+dbchecker:
+  enabled: true
+  image:
+    repository: docker.io/busybox
+    tag: 1.38.0-glibc

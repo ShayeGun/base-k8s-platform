@@ -40,8 +40,8 @@ poolers:
     poolMode: session
 
     parameters:
-      max_client_conn: "10"
-      default_pool_size: "3"
+      max_client_conn: "30"
+      default_pool_size: "10"
 
     # Custom PgBouncer image
     template:

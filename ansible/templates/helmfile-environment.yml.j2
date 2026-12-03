@@ -23,6 +23,10 @@ storage:
     path: "{{ volume_provisioner.data_path }}"
 
 gateway:
+  domain: "{{ gateway.domain }}"
+  namespace: "{{ crds.apisix.gateway.namespace }}"
+  name: "{{ crds.apisix.gateway.name }}"
+  protocol: "{{ crds.apisix.gateway.listener.name }}"
   admin:
     apikey: "{{ apisix_admin_secret }}"
     service_ip: "{{ gateway.admin.direct_ip_access | default('', true) }}"

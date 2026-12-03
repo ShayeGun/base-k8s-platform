@@ -18,11 +18,3 @@ releases:
       - ../values/iam/pg-cluster.yml
     needs:
       - iam/postgres-operator
-
-  # - name: keycloak
-  #   namespace: iam
-  #   chart: ../charts/keycloak-7.4.0.tgz
-  #   values:
-  #     - ../values/iam/keycloak.yaml
-  #   needs:
-  #     - iam/postgres

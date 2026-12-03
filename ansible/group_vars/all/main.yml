@@ -50,6 +50,32 @@ security:
     path: "{{ import_dir }}/sec/secrets"
     file: "{{ security.secrets.path }}/secrets.enc.yml"
 
+  templates:
+    - name: api_server
+      format: base64
+      length: 32
+      variable: api_server_secret
+
+    - name: apisix
+      format: hex
+      length: 32
+      variable: apisix_admin_secret
+
+    - name: postgres_super
+      format: hex
+      length: 32
+      variable: postgres_superuser_password
+
+    - name: postgres_keycloak
+      format: hex
+      length: 32
+      variable: postgres_keycloak_password
+
+    - name: keycloak_admin
+      format: hex
+      length: 32
+      variable: keycloak_bootstrap_admin_password
+
 # ---------------------------------------------------------------------------
 # Local repository signing key
 # ---------------------------------------------------------------------------

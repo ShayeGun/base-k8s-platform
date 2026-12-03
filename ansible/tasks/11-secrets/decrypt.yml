@@ -31,11 +31,13 @@
 
 - name: Set decrypted secrets as facts
   ansible.builtin.set_fact:
-    api_server_secret: "{{ (decrypted_secrets.stdout | from_yaml).api_server }}"
-    apisix_admin_secret: "{{ (decrypted_secrets.stdout | from_yaml).apisix }}"
-    postgres_superuser_password: "{{ (decrypted_secrets.stdout | from_yaml).postgres.super }}"
-    postgres_keycloak_password: "{{ (decrypted_secrets.stdout | from_yaml).postgres.keycloak }}"
+    "{{ item.variable }}": "{{ decrypted_secrets_data[item.name] }}"
     cacheable: false
+  loop: "{{ security.templates }}"
+  loop_control:
+    label: "{{ item.name }}"
+  vars:
+    decrypted_secrets_data: "{{ decrypted_secrets.stdout | from_yaml }}"
   no_log: true
 
 - name: Clear temporary decrypted secrets

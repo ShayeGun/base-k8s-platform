@@ -1,2 +1,2 @@
 route:
-  hostname: {{ printf "apisix.%s" .Values.gateway.domain | quote }}
+  hostname: "apisix.{{ .Values.gateway.domain }}"
