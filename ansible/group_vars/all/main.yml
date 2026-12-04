@@ -76,6 +76,11 @@ security:
       length: 32
       variable: keycloak_bootstrap_admin_password
 
+    - name: keycloak_realm_admin
+      format: hex
+      length: 32
+      variable: keycloak_realm_admin_password
+
 # ---------------------------------------------------------------------------
 # Local repository signing key
 # ---------------------------------------------------------------------------

@@ -9,3 +9,14 @@ provider "postgresql" {
   sslmode   = "disable"
   superuser = true
 }
+
+provider "keycloak" {
+  url       = var.keycloak_url
+  client_id = "admin-cli"
+  realm     = "master"
+
+  username = var.keycloak_bootstrap_admin_username
+  password = var.keycloak_bootstrap_admin_password
+
+  client_timeout = 60
+}

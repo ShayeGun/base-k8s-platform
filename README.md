@@ -283,9 +283,9 @@ ansible-playbook -i inventory.yml cluster.yml --tags iam
 ansible-playbook -i inventory.yml cluster.yml --tags observability,iam
 ```
 
-Profile tasks are tagged `never`, so they are skipped unless their tag is explicitly requested. Each profile is reconciled through its own Helmfile (`helm/releases/30-observability.yml`, `helm/releases/31-iam.yml`), while the core releases are reconciled through `helm/helmfile.yml`.
+Profile tasks are tagged `never`, so they are skipped unless their tag is explicitly requested. Each profile is reconciled through its own Helmfile (`helm/releases/30-observability.yml`, `helm/releases/34-iam-db.yml`, `helm/releases/35-iam.yml`), while the core releases are reconciled through `helm/helmfile.yml`.
 
-OpenTofu-based configuration for these profiles is intentionally not implemented yet; the profile hooks above are the intended integration point for it.
+The IAM profile also applies the OpenTofu modules independently with targeted applies (`module.keycloak_postgres` and `module.keycloak`). The root OpenTofu configuration is used for provider initialization and the airgapped provider cache, not for applying all modules at once.
 
 ### Deployment workflow
 

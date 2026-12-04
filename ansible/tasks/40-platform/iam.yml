@@ -97,3 +97,19 @@
           - sync
       register: helmfile_iam_result
       changed_when: helmfile_iam_result.rc == 0
+
+    - name: Provision Keycloak realm and administrative access
+      ansible.builtin.include_tasks:
+        file: utils/apply-config.yml
+      vars:
+        fn_host: "127.0.0.1"
+        fn_namespace: "iam"
+        fn_service: "svc/keycloak-keycloakx-http"
+        fn_port_map: "8080:80"
+        fn_port: 8080
+        fn_module: "keycloak"
+        fn_env:
+          TF_VAR_keycloak_url: "http://127.0.0.1:8080"
+          TF_VAR_keycloak_bootstrap_admin_username: "admin"
+          TF_VAR_keycloak_bootstrap_admin_password: "{{ keycloak_bootstrap_admin_password }}"
+          TF_VAR_keycloak_admin_password: "{{ keycloak_realm_admin_password }}"

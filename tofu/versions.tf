@@ -4,5 +4,9 @@ terraform {
       source  = "cyrilgdn/postgresql"
       version = "~> 1.27"
     }
+    keycloak = {
+      source  = "keycloak/keycloak"
+      version = "~> 5.11"
+    }
   }
 }

@@ -31,6 +31,8 @@
           - apply
           - -target=module.{{ fn_module }}
           - -auto-approve
+          - -lock-timeout=2m
+
       args:
         chdir: "{{ config_dir.tofu }}"
       environment: "{{ fn_env | default({}) }}"
